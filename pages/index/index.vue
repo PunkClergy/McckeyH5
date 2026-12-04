@@ -797,11 +797,12 @@ export default {
 		letter-spacing: 0.2rpx;
 	}
 
-	/* 下载入口做成小胶囊，扩大可点击热区（约 60rpx 高） */
+	/* 下载入口做成小胶囊，扩大可点击热区（约 60rpx 高）；长文案时自适应不溢出 */
 	.app-tip-link {
 		align-self: flex-end;
+		max-width: 100%;
 		margin-top: 2rpx;
-		padding: 12rpx 32rpx;
+		padding: 12rpx 28rpx;
 		border-radius: 26rpx;
 		background: rgba(168, 138, 214, 0.12);
 		border: 1rpx solid rgba(168, 138, 214, 0.26);
@@ -809,5 +810,7 @@ export default {
 		font-size: 24rpx;
 		line-height: 1.5;
 		letter-spacing: 0.3rpx;
+		text-align: center;
+		white-space: normal;
 	}
 </style>

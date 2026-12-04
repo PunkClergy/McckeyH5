@@ -136,12 +136,12 @@ export const tips = {
 	},
 	"GetOnPlay": {
 		"zhCn": "Google Play 下载 ›",
-		"enUs": "Get it on Google Play ›",
+		"enUs": "Click to Download App on Google Play",
 		"esEs": "Descargar en Google Play ›"
 	},
 	"GetOnAppStore": {
 		"zhCn": "App Store 下载 ›",
-		"enUs": "Download on the App Store ›",
+		"enUs": "Click to Download App on App Store",
 		"esEs": "Descargar en App Store ›"
 	},
 	"OpenInBrowserTitle": {
