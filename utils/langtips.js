@@ -129,6 +129,21 @@ export const tips = {
 		"enUs": "View",
 		"esEs": "Ver"
 	},
+	"AppTip": {
+		"zhCn": "信号良好时用本页面即可；若长期在信号较弱的地区用车，建议安装 App。账号与密码请向车辆提供商索取。",
+		"enUs": "Use this link in areas with good signal. For areas with weak signal, we recommend installing the app. Please obtain your login info from the vehicle provider.",
+		"esEs": "Esta página basta si la señal es buena. Si sueles conducir en zonas de señal débil, usa la app. Solicita tu cuenta y contraseña a tu proveedor de vehículos."
+	},
+	"GetOnPlay": {
+		"zhCn": "Google Play 下载 ›",
+		"enUs": "Get it on Google Play ›",
+		"esEs": "Descargar en Google Play ›"
+	},
+	"GetOnAppStore": {
+		"zhCn": "App Store 下载 ›",
+		"enUs": "Download on the App Store ›",
+		"esEs": "Descargar en App Store ›"
+	},
 	"Unlock": {
 		"zhCn": "开锁",
 		"enUs": "Unlock",

@@ -80,6 +80,12 @@
 
 		<!-- 还车大胶囊按钮 -->
 		<button class="return-btn" hover-class="btn-tap" @tap="goReturn">{{ tips.ReturnVehicle[lang] }}</button>
+
+		<!-- APP 引导（弱提示）：页面底部，按设备类型给出对应商店入口，桌面端只留说明文字 -->
+		<view class="app-tip">
+			<text class="app-tip-text">{{ tips.AppTip[lang] }}</text>
+			<text v-if="downloadText" class="app-tip-link" hover-class="item-tap" @tap="openAppStore">{{ downloadText }}</text>
+		</view>
 	</view>
 </template>
 
@@ -91,6 +97,11 @@ import { LANG_OPTIONS, langIndexOf } from '@/utils/langOptions.js'
 
 // 历史车辆照片资源域名（沿用 MCCKey）
 const PHOTO_BASE = 'https://k3a.wiselink.net.cn/img/'
+
+// APP 商店入口：按设备类型二选一（应用详情页）
+const APP_URL_ANDROID = 'https://play.google.com/store/apps/details?id=net.wiselink.ride'
+// iOS 用不带国家码的通用详情页，由 Apple 按用户所在区域自动跳转（避免 /cn/ 中国区限制）
+const APP_URL_IOS = 'https://apps.apple.com/app/id6769990677'
 
 export default {
 	data() {
@@ -104,6 +115,8 @@ export default {
 			fetchedAt: '',
 			// 经纬度逆地理解析出的地址文本（按当前语言），为空时回退后端 address/坐标
 			resolvedAddress: '',
+			// 设备类型：android / ios，其他（桌面浏览器等）为空，不显示商店入口
+			storeType: '',
 			loading: false
 		}
 	},
@@ -111,6 +124,7 @@ export default {
 	onLoad(options = {}) {
 		const params = parseUrlParams(options)
 		this.linkCode = params.code || params.controlcode || ''
+		this.detectStoreType()
 	},
 	onShow() {
 		this.initLang()
@@ -122,9 +136,49 @@ export default {
 		},
 		currentLangLabel() {
 			return this.langOptions[this.langIndex].label
+		},
+		// 商店入口文案：安卓显示 Google Play，iOS 显示 App Store，其他设备不显示
+		downloadText() {
+			if (this.storeType === 'android') return tips.GetOnPlay[this.lang]
+			if (this.storeType === 'ios') return tips.GetOnAppStore[this.lang]
+			return ''
 		}
 	},
 	methods: {
+		// 识别打开页面设备的系统：安卓 → Google Play，iOS/iPadOS → App Store，其他（桌面）不显示入口
+		detectStoreType() {
+			let platform = ''
+			try {
+				platform = String((uni.getSystemInfoSync() || {}).platform || '').toLowerCase()
+			} catch (e) {}
+			let ua = ''
+			let touchPoints = 0
+			if (typeof navigator !== 'undefined') {
+				ua = String(navigator.userAgent || '')
+				touchPoints = Number(navigator.maxTouchPoints) || 0
+			}
+			// iPadOS 13+ 默认「请求桌面网站」，UA 伪装成 Macintosh，需靠触点数量识别
+			const isIPadOS = /macintosh/i.test(ua) && touchPoints > 1
+			if (platform === 'android' || /android/i.test(ua)) {
+				this.storeType = 'android'
+			} else if (platform === 'ios' || /iphone|ipad|ipod/i.test(ua) || isIPadOS) {
+				this.storeType = 'ios'
+			} else {
+				this.storeType = ''
+			}
+		},
+		// 打开对应商店
+		openAppStore() {
+			const url = this.storeType === 'android' ? APP_URL_ANDROID : (this.storeType === 'ios' ? APP_URL_IOS : '')
+			if (!url) return
+			if (typeof window !== 'undefined' && window.open) {
+				window.open(url, '_blank')
+				return
+			}
+			if (typeof plus !== 'undefined' && plus.runtime) {
+				plus.runtime.openURL(url)
+			}
+		},
 		initLang() {
 			const cached = uni.getStorageSync('language')
 			// 默认英文（清单第一项）；缓存非法时回退默认
@@ -677,5 +731,51 @@ export default {
 
 	.item-tap {
 		opacity: 0.85;
+	}
+
+	/* APP 引导：底部轻提示条，左侧渐变细条呼应信息卡装饰，弱对比不抢主操作 */
+	.app-tip {
+		position: relative;
+		z-index: 1;
+		margin-top: 14rpx;
+		padding: 16rpx 22rpx 14rpx 26rpx;
+		border-radius: 18rpx;
+		background: rgba(255, 255, 255, 0.55);
+		border: 1rpx solid rgba(226, 219, 242, 0.9);
+		display: flex;
+		flex-direction: column;
+		gap: 8rpx;
+		overflow: hidden;
+	}
+
+	.app-tip::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 4rpx;
+		background: linear-gradient(180deg, #a88ad6, #7fcfb2);
+	}
+
+	.app-tip-text {
+		font-size: 22rpx;
+		line-height: 1.6;
+		color: #9a94b8;
+		letter-spacing: 0.2rpx;
+	}
+
+	/* 下载入口做成小胶囊，扩大可点击热区（约 60rpx 高） */
+	.app-tip-link {
+		align-self: flex-end;
+		margin-top: 2rpx;
+		padding: 12rpx 32rpx;
+		border-radius: 26rpx;
+		background: rgba(168, 138, 214, 0.12);
+		border: 1rpx solid rgba(168, 138, 214, 0.26);
+		color: #6f5fa8;
+		font-size: 24rpx;
+		line-height: 1.5;
+		letter-spacing: 0.3rpx;
 	}
 </style>
