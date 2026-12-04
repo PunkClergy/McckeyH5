@@ -144,6 +144,16 @@ export const tips = {
 		"enUs": "Download on the App Store ›",
 		"esEs": "Descargar en App Store ›"
 	},
+	"OpenInBrowserTitle": {
+		"zhCn": "请在浏览器中打开",
+		"enUs": "Open in browser",
+		"esEs": "Abrir en el navegador"
+	},
+	"OpenInBrowserTip": {
+		"zhCn": "未能打开应用商店。请点右上角菜单，选择“在浏览器中打开”后重试。",
+		"enUs": "The store did not open. Tap the menu at the top right, choose 'Open in browser', then try again.",
+		"esEs": "No se pudo abrir la tienda. Abre el menú superior, elige «Abrir en el navegador» y vuelve a intentarlo."
+	},
 	"Unlock": {
 		"zhCn": "开锁",
 		"enUs": "Unlock",

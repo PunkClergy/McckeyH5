@@ -167,17 +167,49 @@ export default {
 				this.storeType = ''
 			}
 		},
-		// 打开对应商店
+		// 打开对应商店：先尝试跳转，若页面始终未被切走再判定失败并提示改用浏览器
 		openAppStore() {
 			const url = this.storeType === 'android' ? APP_URL_ANDROID : (this.storeType === 'ios' ? APP_URL_IOS : '')
 			if (!url) return
-			if (typeof window !== 'undefined' && window.open) {
-				window.open(url, '_blank')
+			if (typeof window === 'undefined') {
+				if (typeof plus !== 'undefined' && plus.runtime) plus.runtime.openURL(url)
 				return
 			}
-			if (typeof plus !== 'undefined' && plus.runtime) {
-				plus.runtime.openURL(url)
+			// 跳转成功时页面会失焦或被隐藏，据此判断是否真的离开了本页
+			let jumped = false
+			const onLeave = () => { jumped = true }
+			const onVisibility = () => {
+				if (document.visibilityState === 'hidden') jumped = true
 			}
+			window.addEventListener('blur', onLeave)
+			window.addEventListener('pagehide', onLeave)
+			document.addEventListener('visibilitychange', onVisibility)
+			const cleanup = () => {
+				window.removeEventListener('blur', onLeave)
+				window.removeEventListener('pagehide', onLeave)
+				document.removeEventListener('visibilitychange', onVisibility)
+			}
+			let win = null
+			try {
+				win = window.open(url, '_blank')
+			} catch (e) {}
+			// 弹窗被拦截：改为当前页跳转（页面会离开，无需再判定）
+			if (!win) {
+				cleanup()
+				window.location.href = url
+				return
+			}
+			// 2s 后仍停留本页，视为未跳转成功（常见于内置浏览器 WebView）
+			setTimeout(() => {
+				cleanup()
+				if (jumped || document.visibilityState !== 'visible') return
+				uni.showModal({
+					title: tips.OpenInBrowserTitle[this.lang],
+					content: tips.OpenInBrowserTip[this.lang],
+					showCancel: false,
+					confirmText: tips.Confirm[this.lang]
+				})
+			}, 2000)
 		},
 		initLang() {
 			const cached = uni.getStorageSync('language')
